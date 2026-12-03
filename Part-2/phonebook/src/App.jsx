@@ -1,6 +1,10 @@
 
 import { useState } from 'react'
 
+import Filter from './components/Filter'
+import PersonForm from './components/PersonForm'
+import Persons from './components/Persons.jsx'
+
 const App = () => {
   const [persons, setPersons] = useState([
     { name: 'Arto Hellas', number: '040-123456', id: 1 },
@@ -27,7 +31,8 @@ const App = () => {
 
     const personObject = {
       name: newName,
-      number: newNumber
+      number: newNumber,
+      id: Math.max(0, ...persons.map(person => person.id)) + 1
     }
 
     setPersons(persons.concat(personObject))
@@ -55,42 +60,24 @@ const App = () => {
     <div>
       <h2>Phonebook</h2>
 
-      <div>
-        filter shown with: <input
-          value={searchName}
-          onChange={handleSearchChange}
-        />
-      </div>
+      <Filter
+        searchName={searchName}
+        handleSearchChange={handleSearchChange}
+      />
 
       <h3>Add a new</h3>
 
-      <form onSubmit={addPerson}>
-        <div>
-          name: <input
-            value={newName}
-            onChange={handleNameChange}
-          />
-        </div>
-
-        <div>
-          number: <input
-            value={newNumber}
-            onChange={handleNumberChange}
-          />
-        </div>
-
-        <div>
-          <button type="submit">add</button>
-        </div>
-      </form>
+      <PersonForm
+        addPerson={addPerson}
+        newName={newName}
+        handleNameChange={handleNameChange}
+        newNumber={newNumber}
+        handleNumberChange={handleNumberChange}
+      />
 
       <h3>Numbers</h3>
 
-      {filteredPersons.map(person =>
-        <div key={person.id}>
-          {person.name} {person.number}
-        </div>
-      )}
+      <Persons persons={filteredPersons} />
     </div>
   )
 }
