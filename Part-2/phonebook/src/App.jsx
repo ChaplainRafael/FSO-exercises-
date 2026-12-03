@@ -7,13 +7,10 @@ const App = () => {
   ])
 
   const [newName, setNewName] = useState('')
+  const [newNumber, setNewNumber] = useState('')
 
   const addPerson = (event) => {
     event.preventDefault()
-
-    const personObject = {
-      name: newName
-    }
 
     const nameExists = persons.some(
       person => person.name === newName
@@ -24,12 +21,22 @@ const App = () => {
       return
     }
 
+    const personObject = {
+      name: newName,
+      number: newNumber
+    }
+
     setPersons(persons.concat(personObject))
     setNewName('')
+    setNewNumber('')
   }
 
   const handleNameChange = (event) => {
     setNewName(event.target.value)
+  }
+
+  const handleNumberChange = (event) => {
+    setNewNumber(event.target.value)
   }
 
   return (
@@ -45,6 +52,13 @@ const App = () => {
         </div>
 
         <div>
+          number: <input
+            value={newNumber}
+            onChange={handleNumberChange}
+          />
+        </div>
+
+        <div>
           <button type="submit">add</button>
         </div>
       </form>
@@ -53,7 +67,7 @@ const App = () => {
 
       {persons.map(person =>
         <div key={person.name}>
-          {person.name}
+          {person.name}: {person.number}
         </div>
       )}
     </div>
