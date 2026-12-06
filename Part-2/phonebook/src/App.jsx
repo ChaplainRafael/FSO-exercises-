@@ -20,31 +20,58 @@ const App = () => {
       })
   }, [])
 
-  const addPerson = (event) => {
-    event.preventDefault()
+  
+const addPerson = (event) => {
+  event.preventDefault()
 
-    const nameExists = persons.some(
-      person => person.name === newName
+  const existingPerson = persons.find(
+    person => person.name === newName
+  )
+
+  if (existingPerson) {
+    const confirmed = window.confirm(
+      `${newName} is already added to phonebook. Replace the old number with a new one?`
     )
 
-    if (nameExists) {
-      alert(`${newName} is already added to phonebook`)
+    if (!confirmed) {
       return
     }
 
-    const personObject = {
-      name: newName,
+    const updatedPerson = {
+      ...existingPerson,
       number: newNumber
     }
 
     personService
-      .create(personObject)
+      .update(existingPerson.id, updatedPerson)
       .then(returnedPerson => {
-        setPersons(persons.concat(returnedPerson))
+        setPersons(persons.map(person =>
+          person.id !== existingPerson.id
+            ? person
+            : returnedPerson
+        ))
+
         setNewName('')
         setNewNumber('')
       })
+
+    return
   }
+
+  const personObject = {
+    name: newName,
+    number: newNumber
+  }
+
+  personService
+    .create(personObject)
+    .then(returnedPerson => {
+      setPersons(persons.concat(returnedPerson))
+      setNewName('')
+      setNewNumber('')
+    })
+}
+
 
   const handleNameChange = (event) => {
     setNewName(event.target.value)
