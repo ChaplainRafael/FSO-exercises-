@@ -1,10 +1,14 @@
 
-const Person = ({ person }) => {
+const Person = ({ person, deletePerson }) => {
   return (
-    <div>
+    <p>
       {person.name} {person.number}
-    </div>
+      <button onClick={() => deletePerson(person.id, person.name)}>
+        delete
+      </button>
+    </p>
   )
 }
+
 
 export default Person

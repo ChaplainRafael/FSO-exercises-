@@ -61,6 +61,21 @@ const App = () => {
   const filteredPersons = persons.filter(person =>
     person.name.toLowerCase().includes(searchName.toLowerCase())
   )
+  const deletePerson = (id, name) => {
+  const confirmed = window.confirm(
+    `Delete ${name}?`
+  )
+
+  if (!confirmed) {
+    return
+  }
+
+  personService
+    .remove(id)
+    .then(() => {
+      setPersons(persons.filter(person => person.id !== id))
+    })
+}
 
   return (
     <div>
@@ -83,7 +98,10 @@ const App = () => {
 
       <h3>Numbers</h3>
 
-      <Persons persons={filteredPersons} />
+      <Persons
+      persons={filteredPersons}
+      deletePerson={deletePerson}
+    />
     </div>
   )
 }
