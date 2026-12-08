@@ -9,6 +9,7 @@ import Country from './components/country'
 const App = () => {
   const [countries, setCountries] = useState([])
   const [search, setSearch] = useState('')
+  const [selectedCountry, setSelectedCountry] = useState(null)
 
   useEffect(() => {
     countryService
@@ -20,9 +21,12 @@ const App = () => {
         console.error('Failed to fetch countries:', error)
       })
   }, [])
-
+  const showCountry = (country) => {
+    setSelectedCountry(country)
+  }
   const handleSearchChange = (event) => {
     setSearch(event.target.value)
+    setSelectedCountry(null)
   }
 
   const filteredCountries = countries.filter(country =>
@@ -40,8 +44,17 @@ const App = () => {
       return <p>Too many matches, specify another filter</p>
     }
 
+    if (selectedCountry) {
+      return <Country country={selectedCountry} />
+    }
+
     if (filteredCountries.length > 1) {
-      return <Countries countries={filteredCountries} />
+      return (
+        <Countries
+          countries={filteredCountries}
+          showCountry={showCountry}
+        />
+      )
     }
 
     if (filteredCountries.length === 1) {
