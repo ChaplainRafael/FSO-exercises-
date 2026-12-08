@@ -12,7 +12,10 @@ const App = () => {
   const [newName, setNewName] = useState('')
   const [newNumber, setNewNumber] = useState('')
   const [searchName, setSearchName] = useState('')
-  const [notification, setNotification] = useState(null)
+  const [notification, setNotification] = useState({
+    message: null,
+    type: 'success'
+  })
 
   useEffect(() => {
     personService
@@ -22,14 +25,13 @@ const App = () => {
       })
   }, [])
 
-const showNotification = (message) => {
-  setNotification(message)
+const showNotification = (message, type = 'success') => {
+  setNotification({ message, type })
 
   setTimeout(() => {
-    setNotification(null)
+    setNotification({ message: null, type: 'success' })
   }, 5000)
 }
-
 const addPerson = (event) => {
   event.preventDefault()
 
@@ -52,18 +54,28 @@ const addPerson = (event) => {
     }
 
     personService
-      .update(existingPerson.id, updatedPerson)
-      .then(returnedPerson => {
-        setPersons(persons.map(person =>
-          person.id !== existingPerson.id
-            ? person
-            : returnedPerson
-        ))
+    .update(existingPerson.id, updatedPerson)
+    .then(returnedPerson => {
+      setPersons(persons.map(person =>
+        person.id !== existingPerson.id
+          ? person
+          : returnedPerson
+      ))
 
-        setNewName('')
-        setNewNumber('')
-        showNotification(`Updated ${returnedPerson.name}`)
-      })
+      setNewName('')
+      setNewNumber('')
+      showNotification(`Updated ${returnedPerson.name}`, 'success')
+    })
+    .catch(error => {
+      showNotification(
+        `Information of ${existingPerson.name} has already been removed from server`,
+        error
+      )
+
+      setPersons(persons.filter(person =>
+        person.id !== existingPerson.id
+      ))
+    })
 
     return
   }
@@ -119,8 +131,10 @@ const addPerson = (event) => {
     <div>
       <h2>Phonebook</h2>
 
-      <Notification message={notification} />
-
+    <Notification
+      message={notification.message}
+      type={notification.type}
+    />
       <Filter
         searchName={searchName}
         handleSearchChange={handleSearchChange}
