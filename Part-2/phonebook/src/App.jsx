@@ -5,12 +5,14 @@ import Filter from './components/Filter'
 import PersonForm from './components/PersonForm'
 import Persons from './components/Persons'
 import personService from './services/persons'
+import Notification from './components/Notifications'
 
 const App = () => {
   const [persons, setPersons] = useState([])
   const [newName, setNewName] = useState('')
   const [newNumber, setNewNumber] = useState('')
   const [searchName, setSearchName] = useState('')
+  const [notification, setNotification] = useState(null)
 
   useEffect(() => {
     personService
@@ -20,7 +22,14 @@ const App = () => {
       })
   }, [])
 
-  
+const showNotification = (message) => {
+  setNotification(message)
+
+  setTimeout(() => {
+    setNotification(null)
+  }, 5000)
+}
+
 const addPerson = (event) => {
   event.preventDefault()
 
@@ -53,6 +62,7 @@ const addPerson = (event) => {
 
         setNewName('')
         setNewNumber('')
+        showNotification(`Updated ${returnedPerson.name}`)
       })
 
     return
@@ -69,6 +79,7 @@ const addPerson = (event) => {
       setPersons(persons.concat(returnedPerson))
       setNewName('')
       setNewNumber('')
+      showNotification(`Added ${returnedPerson.name}`)
     })
 }
 
@@ -107,6 +118,8 @@ const addPerson = (event) => {
   return (
     <div>
       <h2>Phonebook</h2>
+
+      <Notification message={notification} />
 
       <Filter
         searchName={searchName}
