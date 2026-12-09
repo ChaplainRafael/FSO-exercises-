@@ -2,6 +2,9 @@ const express = require("express");
 
 const app = express();
 
+// Middleware: parse incoming JSON request bodies
+app.use(express.json());
+
 let persons = [
   {
     id: "1",
@@ -25,10 +28,12 @@ let persons = [
   },
 ];
 
+// Get all persons
 app.get("/api/persons", (request, response) => {
   response.json(persons);
 });
 
+// Get information
 app.get("/info", (request, response) => {
   const date = new Date();
 
@@ -38,9 +43,9 @@ app.get("/info", (request, response) => {
   `);
 });
 
+// Get one person
 app.get("/api/persons/:id", (request, response) => {
   const id = request.params.id;
-
   const person = persons.find((person) => person.id === id);
 
   if (person) {
@@ -50,12 +55,28 @@ app.get("/api/persons/:id", (request, response) => {
   }
 });
 
+// Delete one person
 app.delete("/api/persons/:id", (request, response) => {
   const id = request.params.id;
 
   persons = persons.filter((person) => person.id !== id);
 
   response.status(204).end();
+});
+
+// Create a new person
+app.post("/api/persons", (request, response) => {
+  const body = request.body;
+
+  const person = {
+    id: String(Math.floor(Math.random() * 1000000)),
+    name: body.name,
+    number: body.number,
+  };
+
+  persons = persons.concat(person);
+
+  response.json(person);
 });
 
 const PORT = 3001;
