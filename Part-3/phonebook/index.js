@@ -65,8 +65,23 @@ app.delete("/api/persons/:id", (request, response) => {
 });
 
 // Create a new person
+
 app.post("/api/persons", (request, response) => {
   const body = request.body;
+
+  if (!body.name || !body.number) {
+    return response.status(400).json({
+      error: "name or number is missing",
+    });
+  }
+
+  const nameExists = persons.some((person) => person.name === body.name);
+
+  if (nameExists) {
+    return response.status(400).json({
+      error: "name must be unique",
+    });
+  }
 
   const person = {
     id: String(Math.floor(Math.random() * 1000000)),
@@ -76,7 +91,7 @@ app.post("/api/persons", (request, response) => {
 
   persons = persons.concat(person);
 
-  response.json(person);
+  response.status(201).json(person);
 });
 
 const PORT = 3001;
