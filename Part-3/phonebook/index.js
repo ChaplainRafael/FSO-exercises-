@@ -1,9 +1,11 @@
 const express = require("express");
 const morgan = require("morgan");
 const app = express();
+const cors = require("cors");
 
 // Middleware: parse incoming JSON request bodies
 app.use(express.json());
+app.use(cors());
 
 morgan.token("body", (request) => {
   return JSON.stringify(request.body);
