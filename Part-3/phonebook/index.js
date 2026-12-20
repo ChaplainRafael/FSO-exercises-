@@ -104,7 +104,7 @@ app.put("/api/persons/:id", (request, response, next) => {
 
 // Create a new person
 
-app.post("/api/persons", (request, response) => {
+app.post("/api/persons", (request, response, next) => {
   const body = request.body;
 
   if (!body.name || !body.number) {
@@ -128,13 +128,20 @@ app.post("/api/persons", (request, response) => {
 
 // Error handler
 const errorHandler = (error, request, response, next) => {
-  console.log(error.message);
+  console.error(error.message);
 
   if (error.name === "CastError") {
-    return response.status(400).send({
-      error: "Malformed Id",
+    return response.status(400).json({
+      error: "malformatted id",
     });
   }
+
+  if (error.name === "ValidationError") {
+    return response.status(400).json({
+      error: error.message,
+    });
+  }
+
   next(error);
 };
 
