@@ -41,7 +41,7 @@ app.use(
 // ];
 
 // Get all persons
-app.get("/api/persons", (request, response) => {
+app.get("/api/persons", (request, response, next) => {
   Person.find({})
     .then((persons) => {
       response.json(persons);
@@ -77,7 +77,7 @@ app.get("/api/persons/:id", (request, response, next) => {
 // Delete one person
 app.delete("/api/persons/:id", (request, response, next) => {
   Person.findByIdAndDelete(request.params.id)
-    .then((result) => {
+    .then(() => {
       response.status(204).end();
     })
     .catch((error) => next(error));

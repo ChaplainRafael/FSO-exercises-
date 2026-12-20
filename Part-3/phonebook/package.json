@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node index.js",
     "dev": "node --watch index.js",
+    "lint": "eslint .",
     "build:ui": "npm --prefix ../../part-2/phonebook install && npm --prefix ../../part-2/phonebook run build && node -e \"const fs=require('fs');fs.rmSync('dist',{recursive:true,force:true});fs.cpSync('../../part-2/phonebook/dist','dist',{recursive:true})\""
   },
   "keywords": [],
@@ -19,5 +20,10 @@
     "mongo": "^0.1.0",
     "mongoose": "^9.13.4",
     "morgan": "^1.12.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0"
   }
 }
