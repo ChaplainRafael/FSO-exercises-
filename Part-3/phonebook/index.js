@@ -5,7 +5,7 @@ const morgan = require("morgan");
 const app = express();
 const cors = require("cors");
 const Person = require("./models/person");
-
+const path = require("path");
 // Middleware: parse incoming JSON request bodies
 app.use(express.json());
 app.use(cors());
@@ -125,6 +125,8 @@ app.post("/api/persons", (request, response, next) => {
     })
     .catch((error) => next(error));
 });
+
+app.use(express.static(path.join(__dirname, "dist")));
 
 // Error handler
 const errorHandler = (error, request, response, next) => {
