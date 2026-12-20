@@ -71,6 +71,7 @@ const addPerson = (event) => {
         `Information of ${existingPerson.name} has already been removed from server`,
         error
       )
+      console.error(error.response?.data?.error || error.message)
 
       setPersons(persons.filter(person =>
         person.id !== existingPerson.id
