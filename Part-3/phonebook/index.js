@@ -109,7 +109,7 @@ app.post("/api/persons", (request, response, next) => {
 
   if (!body.name || !body.number) {
     return response.status(400).json({
-      error: "name or number is missing",
+      error: "name or number is missing!",
     });
   }
 
