@@ -6,6 +6,7 @@ const supertest = require("supertest");
 const app = require("../app");
 const Blog = require("../models/blog");
 const config = require("../utils/config");
+const blog = require("../models/blog");
 
 const api = supertest(app);
 
@@ -92,8 +93,7 @@ describe("when there are initially some blogs saved", () => {
   });
   test("blog without title is not saved", async () => {
     const newBlog = {
-      author: "Rafael",
-      url: "https://example.com/no-title",
+      author: "rafael",
       likes: 5,
     };
 
@@ -116,5 +116,35 @@ describe("when there are initially some blogs saved", () => {
     const response = await api.get("/api/blogs");
 
     assert.strictEqual(response.body.length, initialBlogs.length);
+  });
+
+  test("delete working", async () => {
+    const blogsAtStart = await Blog.find({});
+    const toBeDeleted = blogsAtStart[0];
+    await api.delete(`/api/blogs/${toBeDeleted.id}`).expect(204);
+
+    const blogsAtEnd = await Blog.find({});
+
+    assert.strictEqual(blogsAtEnd.length, blogsAtStart.length - 1);
+
+    const titles = blogsAtEnd.map((blog) => blog.title);
+
+    assert(!titles.includes(toBeDeleted.title));
+  });
+
+  test("Update working", async () => {
+    const blogsAtStart = await Blog.find({});
+    const BlogToBeUpdated = blogsAtStart[0];
+
+    const updatedBlog = {
+      ...BlogToBeUpdated.toJSON(),
+      likes: BlogToBeUpdated.likes + 1,
+    };
+    const response = await api
+      .put(`/api/blogs/${BlogToBeUpdated.id}`)
+      .send(updatedBlog)
+      .expect(200);
+
+    assert.strictEqual(response.body.likes, BlogToBeUpdated.likes + 1);
   });
 });
