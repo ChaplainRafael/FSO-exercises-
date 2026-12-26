@@ -147,4 +147,68 @@ describe("when there are initially some blogs saved", () => {
 
     assert.strictEqual(response.body.likes, BlogToBeUpdated.likes + 1);
   });
+  describe("user creation", () => {
+    beforeEach(async () => {
+      await User.deleteMany({});
+    });
+
+    test("a valid user can be created", async () => {
+      const newUser = {
+        username: "testuser",
+        name: "Test User",
+        password: "secret123",
+      };
+
+      await api.post("/api/users").send(newUser).expect(201);
+
+      const usersAtEnd = await User.find({});
+      assert.strictEqual(usersAtEnd.length, 1);
+      assert.strictEqual(usersAtEnd[0].username, newUser.username);
+      assert.notStrictEqual(usersAtEnd[0].passwordHash, newUser.password);
+    });
+
+    test("user creation fails with a short username", async () => {
+      const newUser = {
+        username: "ab",
+        password: "secret123",
+      };
+
+      await api.post("/api/users").send(newUser).expect(400);
+
+      const usersAtEnd = await User.find({});
+      assert.strictEqual(usersAtEnd.length, 0);
+    });
+
+    test("user creation fails with a short password", async () => {
+      const newUser = {
+        username: "testuser",
+        password: "ab",
+      };
+
+      await api.post("/api/users").send(newUser).expect(400);
+
+      const usersAtEnd = await User.find({});
+      assert.strictEqual(usersAtEnd.length, 0);
+    });
+
+    test("user creation fails without a password", async () => {
+      await api.post("/api/users").send({ username: "testuser" }).expect(400);
+
+      const usersAtEnd = await User.find({});
+      assert.strictEqual(usersAtEnd.length, 0);
+    });
+
+    test("user creation fails with a duplicate username", async () => {
+      const newUser = {
+        username: "testuser",
+        password: "secret123",
+      };
+
+      await api.post("/api/users").send(newUser).expect(201);
+      await api.post("/api/users").send(newUser).expect(400);
+
+      const usersAtEnd = await User.find({});
+      assert.strictEqual(usersAtEnd.length, 1);
+    });
+  });
 });
