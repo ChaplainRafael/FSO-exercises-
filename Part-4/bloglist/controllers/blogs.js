@@ -1,6 +1,8 @@
 const blogsRouter = require("express").Router();
 const Blog = require("../models/blog");
+const jwt = require("jsonwebtoken");
 const User = require("../models/user");
+const middleware = require("../utils/middleware");
 
 blogsRouter.get("/", async (request, response) => {
   const blogs = await Blog.find({}).populate("user", {
@@ -11,12 +13,8 @@ blogsRouter.get("/", async (request, response) => {
   response.json(blogs);
 });
 
-blogsRouter.post("/", async (request, response) => {
-  const user = await User.findOne({});
-
-  if (!user) {
-    return response.status(400).json({ error: "no users found" });
-  }
+blogsRouter.post("/", middleware.userExtractor, async (request, response) => {
+  const user = request.user;
 
   const blog = new Blog({
     ...request.body,
@@ -31,10 +29,29 @@ blogsRouter.post("/", async (request, response) => {
   response.status(201).json(savedBlog);
 });
 
-blogsRouter.delete("/:id", async (request, response) => {
-  await Blog.findByIdAndDelete(request.params.id);
-  response.status(204).end();
-});
+blogsRouter.delete(
+  "/:id",
+  middleware.userExtractor,
+  async (request, response) => {
+    const user = request.user;
+
+    const blog = await Blog.findById(request.params.id);
+
+    if (!blog) {
+      return response.status(404).end();
+    }
+
+    if (blog.user.toString() !== user._id.toString()) {
+      return response
+        .status(403)
+        .json({ error: "not authorized to delete this blog" });
+    }
+
+    await Blog.findByIdAndDelete(request.params.id);
+
+    response.status(204).end();
+  },
+);
 
 blogsRouter.put("/:id", async (request, response) => {
   const body = request.body;
